@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nelson Rodrigues · Infraestrutura & Servidores · Formador Certificado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-dark: #000000;
+      --black: #000000;
+      --white: #f5f5f7;
+      --accent: #e0e0e0;
+      --mid: #1a1a1a;
+      --muted: #a0a0a0;
+      --border: #2a2a2a;
+      --card-bg: #0f0f0f;
+      --glow: rgba(255,255,255,0.05);
+      --gold: #d4af37;
+      --gold-dim: #b89a2e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+    .print-btn {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      z-index: 999;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      color: var(--white);
+      border: 1px solid rgba(212,175,55,0.5);
+      padding: 12px 28px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      border-radius: 40px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .print-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: var(--gold);
+      color: #000;
+      box-shadow: 0 8px 25px rgba(212,175,55,0.2);
+    }
+
+    header {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      background: linear-gradient(135deg, #000000 0%, #0a0a0a 100%);
+    }
+
+    .header-left {
+      padding: 80px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(10,10,10,0.98) 100%);
+    }
+
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tag::before {
+      content: '';
+      width: 40px;
+      height: 2px;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 7vw, 5.8rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .name-accent {
+      background: linear-gradient(135deg, #fff 0%, #d4af37 80%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+
+    .subtitle {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      color: rgba(245,245,247,0.75);
+      margin-top: 20px;
+      margin-bottom: 48px;
+      line-height: 1.8;
+      border-left: 2px solid var(--gold);
+      padding-left: 20px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 480px;
+    }
+
+    .contact-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 12px 18px;
+      transition: all 0.3s;
+      border-radius: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .contact-item:hover {
+      background: rgba(212,175,55,0.1);
+      border-color: var(--gold-dim);
+      transform: translateX(4px);
+    }
+    .contact-item span {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .contact-item p {
+      font-size: 0.8rem;
+      color: var(--white);
+      word-break: break-all;
+    }
+
+    .header-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #141414 0%, #000000 100%);
+    }
+
+    .network-diagram {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      opacity: 0.06;
+    }
+
+    .avatar-box {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 340px;
+      height: 190px;
+      background: linear-gradient(145deg, #0a0a0a, #000);
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 32px;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(212,175,55,0.1);
+      transition: all 0.3s;
+    }
+    .avatar:hover { border-color: rgba(212,175,55,0.6); transform: scale(1.01); }
+
+    .stats-row {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--gold);
+      font-family: 'Space Mono', monospace;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 6px;
+    }
+
+    section {
+      padding: 80px 60px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+    .section-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      background: rgba(212,175,55,0.1);
+      padding: 4px 12px;
+      border-radius: 40px;
+    }
+    h2 {
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .about-text {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.9;
+    }
+    .highlight {
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .cert-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+    .cert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cert-item {
+      background: var(--card-bg);
+      border-left: 3px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 0 12px 12px 0;
+      transition: all 0.2s;
+    }
+    .cert-item:hover { transform: translateX(5px); background: #141414; }
+    .cert-item strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .cert-item span {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .skill-card {
+      background: var(--card-bg);
+      padding: 32px 28px;
+      border: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.3s;
+      position: relative;
+      backdrop-filter: blur(4px);
+    }
+    .skill-card:hover {
+      background: #141414;
+      border-color: rgba(212,175,55,0.3);
+      transform: translateY(-4px);
+    }
+    .skill-icon { font-size: 2rem; margin-bottom: 16px; }
+    .skill-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .tag-pill {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 40px;
+      transition: all 0.2s;
+    }
+    .tag-pill:hover { border-color: var(--gold); color: var(--gold); }
+
+    .labs-grid { display: flex; flex-direction: column; gap: 32px; }
+    .lab-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .lab-card:hover { border-color: rgba(212,175,55,0.3); transform: translateY(-4px); }
+    .lab-card-header {
+      padding: 28px 36px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      background: linear-gradient(135deg, #111, #0a0a0a);
+    }
+    .lab-icon { font-size: 2.5rem; }
+    .lab-type {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .lab-card h3 { font-size: 1.2rem; margin-bottom: 10px; }
+    .lab-body { padding: 24px 36px 36px; }
+    .lab-steps li {
+      padding: 6px 0 6px 28px;
+      position: relative;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .lab-steps li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+    }
+
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 24px 0 12px;
+    }
+    .screenshot-slot {
+      aspect-ratio: 16/9;
+      background: #111;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .screenshot-slot:hover { border-color: var(--gold); transform: scale(1.02); }
+    .screenshot-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .screenshot-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.9));
+      padding: 12px 8px 6px;
+      font-size: 0.6rem;
+      font-family: 'Space Mono', monospace;
+      text-align: center;
+    }
+    .screenshot-slot.empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-style: dashed;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+    }
+    .project-card {
+      background: var(--card-bg);
+      padding: 36px 36px;
+      border: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.3s;
+    }
+    .project-card:hover {
+      background: #141414;
+      transform: translateY(-4px);
+      border-color: rgba(212,175,55,0.2);
+    }
+    .project-num {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: rgba(212,175,55,0.2);
+      margin-bottom: 12px;
+      font-family: 'Space Mono', monospace;
+    }
+    .project-type {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+    .tech-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 40px;
+      display: inline-block;
+      margin-right: 6px;
+      margin-top: 6px;
+    }
+
+    .docs-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .doc-tab {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      padding: 8px 20px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 40px;
+      transition: all 0.2s;
+    }
+    .doc-tab:hover, .doc-tab.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212,175,55,0.05);
+    }
+    .docs-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .docs-table th {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--gold);
+      padding: 16px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .docs-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .doc-badge {
+      font-size: 0.6rem;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .badge-cv { background: #1e1e1e; color: var(--gold); border: 1px solid var(--gold-dim); }
+    .badge-cert { background: #1a2a1a; color: #9bcd6c; border: 1px solid #4a6a3a; }
+    .badge-trainer { background: #2a2a1a; color: var(--gold); border: 1px solid var(--gold-dim); }
+    .badge-pdf { background: #2a1a1a; color: #ff9f8a; border: 1px solid #8a5a4a; }
+    .doc-link {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--white);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 6px 16px;
+      border-radius: 40px;
+      transition: all 0.2s;
+      display: inline-block;
+    }
+    .doc-link:hover { background: var(--gold); color: #000; border-color: var(--gold); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .full-divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      margin: 0 60px;
+    }
+
+    .cursor { display: inline-block; width: 3px; height: 1em; background: var(--gold); animation: blink 1s infinite; margin-left: 4px; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+    .fade-up { opacity: 0; animation: fadeUp 0.6s ease forwards; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .lightbox.active { display: flex; }
+    .lightbox img { max-width: 90vw; max-height: 85vh; border-radius: 16px; border: 1px solid var(--gold); }
+    .lightbox-close {
+      position: absolute;
+      top: 24px; right: 32px;
+      background: none;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 8px 20px;
+      border-radius: 40px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; }
+      .header-left { padding: 60px 32px; }
+      .skills-grid, .projects-grid { grid-template-columns: 1fr; }
+      .about-grid { grid-template-columns: 1fr; }
+      section { padding: 50px 24px; }
+    }
+    @media print {
+      .print-btn, .lightbox, .cursor { display: none; }
+      body { background: white; color: black; }
+      .header-left { background: #f5f5f5; }
+      .skill-card, .lab-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕ Fechar</button>
+    <img id="lightbox-img" src="" alt="">
+    <p class="lightbox-caption" id="lightbox-caption" style="color:#aaa; margin-top:16px;"></p>
+  </div>
+  <button class="print-btn" onclick="window.print()"><i class="fas fa-download"></i> Exportar PDF</button>
+
+  <header>
+    <div class="header-left">
+      <div class="tag fade-up">Infraestrutura & Servidores · Formação Técnica</div>
+      <h1 class="fade-up delay-1"><span class="name-accent">Nelson Rodrigues</span><span class="cursor"></span></h1>
+      <p class="subtitle fade-up delay-2">Técnico Especialista em Gestão de Redes e Sistemas Computacionais.<br>Especialista em servidores Linux/Windows, virtualização e automação.<br>Configuração prática de ambientes Apache, Active Directory e DNS local.<br><span style="color: var(--gold);">🎓 Certificado de Formador (CCP) — Capacitação Pedagógica</span></p>
+      <div class="contact-grid fade-up delay-3">
+        <div class="contact-item"><span><i class="fas fa-envelope"></i> Email</span><p>rodrigues_nelson@outlook.pt</p></div>
+        <div class="contact-item"><span><i class="fas fa-phone"></i> Telefone</span><p>+351 910 195 364</p></div>
+        <div class="contact-item"><span><i class="fas fa-map-marker-alt"></i> Localização</span><p>Porto, Portugal</p></div>
+        <div class="contact-item"><span><i class="fab fa-linkedin"></i> LinkedIn</span><p>linkedin.com/in/nelson-jose-rodrigues</p></div>
+      </div>
+    </div>
+    <div class="header-right">
+      <svg class="network-diagram" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg"><g stroke="#d4af37" stroke-width="0.8" fill="none"><circle cx="300" cy="300" r="180" stroke-dasharray="4 8"/><circle cx="300" cy="300" r="120"/><line x1="300" y1="120" x2="300" y2="480"/><line x1="120" y1="300" x2="480" y2="300"/><circle cx="300" cy="120" r="8" fill="#d4af37"/><circle cx="480" cy="300" r="8" fill="#d4af37"/><circle cx="300" cy="480" r="8" fill="#d4af37"/><circle cx="120" cy="300" r="8" fill="#d4af37"/><circle cx="300" cy="300" r="14" fill="none" stroke="#d4af37" opacity="0.5"/></g></svg>
+      <div class="avatar-box">
+        <div class="avatar"><svg viewBox="0 0 320 160"><rect x="60" y="20" width="200" height="130" rx="12" fill="#0a0a0a" stroke="#d4af37" stroke-width="1"/><rect x="66" y="26" width="188" height="22" rx="6" fill="#1a1a1a"/><text x="76" y="42" font-family="monospace" font-size="7" fill="#d4af37">UBUNTU SERVER</text><rect x="66" y="51" width="188" height="22" rx="6" fill="#1a1a1a"/><text x="76" y="67" font-family="monospace" font-size="7" fill="#d4af37">WINDOWS SERVER</text><rect x="66" y="76" width="188" height="22" rx="6" fill="#1a1a1a"/><text x="76" y="92" font-family="monospace" font-size="7" fill="#d4af37">ACTIVE DIRECTORY</text><rect x="66" y="101" width="188" height="22" rx="6" fill="#1a1a1a"/><text x="76" y="117" font-family="monospace" font-size="7" fill="#d4af37">DNS / DHCP</text><circle cx="235" cy="37" r="3" fill="#d4af37"/><circle cx="244" cy="62" r="3" fill="#d4af37"/></svg></div>
+        <div class="stats-row"><div class="stat"><div class="stat-num">20+</div><div class="stat-label">Anos Exp.</div></div><div class="stat"><div class="stat-num">15+</div><div class="stat-label">Certificações</div></div><div class="stat"><div class="stat-num">4</div><div class="stat-label">Idiomas</div></div></div>
+      </div>
+    </div>
+  </header>
+  <div class="full-divider"></div>
+
+  <section><div class="section-header"><span class="section-num">01</span><h2>Sobre Mim</h2><div class="section-line"></div></div>
+    <div class="about-grid"><div class="about-text"><p>Profissional com <span class="highlight">mais de 20 anos de experiência</span> e foco em infraestrutura de servidores <span class="highlight">Linux e Windows</span>. Configurei ambientes completos com <span class="highlight">Apache, virtual hosts, DNS local, Active Directory e PowerShell</span> para automação de tarefas administrativas.</p><p>Formação técnica certificada pela <span class="highlight">Cisco, IEFP e NAU</span>, com especialização prática em servidores web, controladores de domínio, políticas de grupo e análise de vulnerabilidades em ambientes controlados.</p><p><span class="highlight">🎓 Certificado de Formador (CCP)</span> — Habilitação pedagógica para conceber, dinamizar e avaliar ações de formação profissional, combinando competências técnicas em TI com metodologias ativas de ensino e comunicação eficaz.</p></div>
+      <div><p class="cert-label"><i class="fas fa-certificate"></i> Certificações & Formação</p><div class="cert-list"><div class="cert-item"><strong>🎓 Certificado de Formador (CCP) / CAP</strong><span>IEFP — Formação Pedagógica de Formadores (2025)</span></div><div class="cert-item"><strong>Junior Cybersecurity Analyst Career Path</strong><span>Cisco Networking Academy</span></div><div class="cert-item"><strong>Network Technician Career Path</strong><span>Cisco Networking Academy</span></div><div class="cert-item"><strong>Ethical Hacker</strong><span>Cisco Networking Academy</span></div><div class="cert-item"><strong>Cyber Threat Management</strong><span>Cisco Networking Academy</span></div><div class="cert-item"><strong>Data Analytics Essentials</strong><span>Cisco Networking Academy</span></div><div class="cert-item"><strong>Exploring IoT with Cisco Packet Tracer</strong><span>Cisco Networking Academy</span></div><div class="cert-item"><strong>CET — Técnico Especialista em Gestão de Redes e Sistemas Computacionais</strong><span>Em curso · 2024–2025</span></div></div></div></div>
+  </section>
+  <div class="full-divider"></div>
+
+  <section><div class="section-header"><span class="section-num">02</span><h2>Competências Técnicas</h2><div class="section-line"></div></div>
+    <div class="skills-grid"><div class="skill-card"><div class="skill-icon"><i class="fab fa-linux"></i></div><h3>Linux Server</h3><div class="skill-tags"><span class="tag-pill">Ubuntu/Debian</span><span class="tag-pill">Apache2</span><span class="tag-pill">Virtual Hosts</span><span class="tag-pill">systemctl</span><span class="tag-pill">SSH/Bash</span></div></div>
+    <div class="skill-card"><div class="skill-icon"><i class="fab fa-windows"></i></div><h3>Windows Server</h3><div class="skill-tags"><span class="tag-pill">Active Directory</span><span class="tag-pill">DNS/DHCP</span><span class="tag-pill">GPO</span><span class="tag-pill">PowerShell</span><span class="tag-pill">RSAT</span></div></div>
+    <div class="skill-card"><div class="skill-icon"><i class="fas fa-cloud"></i></div><h3>Virtualização</h3><div class="skill-tags"><span class="tag-pill">VMware</span><span class="tag-pill">NAT/Host-Only</span><span class="tag-pill">Snapshots</span><span class="tag-pill">Cisco PT</span></div></div>
+    <div class="skill-card"><div class="skill-icon"><i class="fas fa-chalkboard-user"></i></div><h3>Formação Profissional</h3><div class="skill-tags"><span class="tag-pill">Design Formativo</span><span class="tag-pill">Metodologias Ativas</span><span class="tag-pill">Avaliação Pedagógica</span><span class="tag-pill">Comunicação</span></div></div>
+    <div class="skill-card"><div class="skill-icon"><i class="fas fa-code"></i></div><h3>Automação & Scripting</h3><div class="skill-tags"><span class="tag-pill">PowerShell</span><span class="tag-pill">Python</span><span class="tag-pill">Bash</span><span class="tag-pill">JavaScript</span></div></div>
+    <div class="skill-card"><div class="skill-icon"><i class="fas fa-shield-haltered"></i></div><h3>Cibersegurança</h3><div class="skill-tags"><span class="tag-pill">Kali Linux</span><span class="tag-pill">Nmap</span><span class="tag-pill">Wireshark</span><span class="tag-pill">Ethical Hacking</span></div></div></div>
+  </section>
+  <div class="full-divider"></div>
+
+  <section><div class="section-header"><span class="section-num">03</span><h2>Laboratórios de Servidores</h2><div class="section-line"></div></div>
+    <div class="labs-grid">
+      <div class="lab-card"><div class="lab-card-header"><div class="lab-icon"><i class="fab fa-linux"></i></div><div class="lab-meta"><div class="lab-type">Laboratório Prático · Linux Server</div><h3>Apache com Virtual Hosts e DNS Local</h3><p>Configuração completa de servidor web Apache em Ubuntu Server, virtual hosts, resolução DNS local e gestão de serviços.</p><div class="lab-tech"><span class="tag-pill">Ubuntu Server</span><span class="tag-pill">Apache2</span><span class="tag-pill">VirtualHost</span><span class="tag-pill">DNS local</span></div></div></div>
+        <div class="lab-body"><ul class="lab-steps"><li>Instalação do Ubuntu Server e configuração de IP estático.</li><li>Instalação do Apache2 e ativação do serviço.</li><li>Criação de estrutura de sites e configuração de virtual host.</li><li>Ativação do site e registro do domínio local em /etc/hosts.</li><li>Teste de conectividade e validação no browser.</li></ul>
+          <div class="screenshots-grid"><div class="screenshot-slot" onclick="openLightbox(this)"><img src="imagens/apache_instalado.png" alt="Apache" onerror="this.closest('.screenshot-slot').classList.add('empty'); this.innerHTML='<div class=\'plus-icon\'><i class=\'fas fa-image\'></i></div><div class=\'slot-label\'>Adicione screenshot</div>'"><div class="screenshot-caption">Apache instalado</div></div>
+          <div class="screenshot-slot" onclick="openLightbox(this)"><img src="imagens/virtual_host_conf.png" alt="VirtualHost" onerror="this.closest('.screenshot-slot').classList.add('empty'); this.innerHTML='<div class=\'plus-icon\'><i class=\'fas fa-image\'></i></div><div class=\'slot-label\'>Virtual Host</div>'"><div class="screenshot-caption">Config Virtual Host</div></div>
+          <div class="screenshot-slot" onclick="openLightbox(this)"><img src="imagens/site_funcionando.png" alt="Browser" onerror="this.closest('.screenshot-slot').classList.add('empty'); this.innerHTML='<div class=\'plus-icon\'><i class=\'fas fa-image\'></i></div><div class=\'slot-label\'>Domínio local</div>'"><div class="screenshot-caption">Site acessível</div></div></div></div></div>
+
+      <div class="lab-card"><div class="lab-card-header"><div class="lab-icon"><i class="fab fa-windows"></i></div><div class="lab-meta"><div class="lab-type">Laboratório Prático · Windows Server</div><h3>Active Directory, DNS e Gestão com PowerShell</h3><p>Controlador de domínio, OUs, gestão de utilizadores via PowerShell, GPO e DNS integrado.</p><div class="lab-tech"><span class="tag-pill">Windows Server</span><span class="tag-pill">AD DS</span><span class="tag-pill">PowerShell</span><span class="tag-pill">GPO</span></div></div></div>
+        <div class="lab-body"><ul class="lab-steps"><li>Instalação do Windows Server e configuração de IP estático.</li><li>Adição da função AD DS e promoção a controlador de domínio.</li><li>Criação de OUs e grupos de segurança.</li><li>Script PowerShell para criação em massa de utilizadores.</li><li>Configuração de políticas de grupo e validação.</li></ul>
+          <div class="screenshots-grid"><div class="screenshot-slot" onclick="openLightbox(this)"><img src="imagens/ad_instalado.png" alt="AD" onerror="this.closest('.screenshot-slot').classList.add('empty'); this.innerHTML='<div class=\'plus-icon\'><i class=\'fas fa-image\'></i></div><div class=\'slot-label\'>AD instalado</div>'"><div class="screenshot-caption">Active Directory configurado</div></div>
+          <div class="screenshot-slot" onclick="openLightbox(this)"><img src="imagens/powershell_users.png" alt="PowerShell" onerror="this.closest('.screenshot-slot').classList.add('empty'); this.innerHTML='<div class=\'plus-icon\'><i class=\'fas fa-image\'></i></div><div class=\'slot-label\'>PowerShell</div>'"><div class="screenshot-caption">New-ADUser em ação</div></div>
+          <div class="screenshot-slot" onclick="openLightbox(this)"><img src="imagens/gpo_editor.png" alt="GPO" onerror="this.closest('.screenshot-slot').classList.add('empty'); this.innerHTML='<div class=\'plus-icon\'><i class=\'fas fa-image\'></i></div><div class=\'slot-label\'>GPO</div>'"><div class="screenshot-caption">Editor de GPO</div></div></div></div></div>
+    </div>
+  </section>
+  <div class="full-divider"></div>
+
+  <section><div class="section-header"><span class="section-num">04</span><h2>Projetos & Configurações</h2><div class="section-line"></div></div>
+    <div class="projects-grid"><div class="project-card"><div class="project-num">01</div><div class="project-type">Automação PowerShell</div><h3>Gestão de Utilizadores AD em Lote</h3><p>Scripts para criação de estrutura de pastas, 50+ utilizadores e permissões NTFS baseadas em grupos.</p><div><span class="tech-tag">PowerShell</span><span class="tech-tag">Active Directory</span><span class="tech-tag">NTFS</span></div></div>
+      <div class="project-card"><div class="project-num">02</div><div class="project-type">Linux Server</div><h3>Proxy Reverse com Apache e Balanceamento</h3><p>Configuração de Apache como reverse proxy para balanceamento de carga entre backends.</p><div><span class="tech-tag">Apache</span><span class="tech-tag">ProxyPass</span><span class="tech-tag">SSL</span></div></div>
+      <div class="project-card"><div class="project-num">03</div><div class="project-type">Formação Profissional</div><h3>Conteúdos Pedagógicos — Administração de Sistemas</h3><p>Desenvolvimento de planos de formação, manuais e exercícios práticos para cursos de formação profissional.</p><div><span class="tech-tag">Design Formativo</span><span class="tech-tag">Recursos Digitais</span><span class="tech-tag">Metodologias Ativas</span></div></div>
+    </div>
+  </section>
+  <div class="full-divider"></div>
+
+  <section><div class="section-header"><span class="section-num">05</span><h2>Documentos Técnicos</h2><div class="section-line"></div></div>
+    <div class="docs-tabs"><button class="doc-tab active" onclick="filterDocs('todos', event)">Todos</button><button class="doc-tab" onclick="filterDocs('cv', event)">CV</button><button class="doc-tab" onclick="filterDocs('formador', event)">Formador</button><button class="doc-tab" onclick="filterDocs('ciscocert', event)">Cisco</button><button class="doc-tab" onclick="filterDocs('iefpcert', event)">IEFP</button></div>
+    <table class="docs-table"><thead>广<th>Tipo</th><th>Documento</th><th>Data</th><th></th></tr></thead><tbody id="docs-body">
+      <!-- CV -->
+      <tr data-type="cv"><td><span class="doc-badge badge-cv">CV</span></td><td class="doc-name">📄 Curriculum Vitae — Nelson Rodrigues</td><td class="doc-date">2025</td><td><a href="C:\Users\nr77s\Desktop\Portfolio\Doc\CV_NelsonRodrigues redes.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <!-- Formador CCP -->
+      <tr data-type="formador"><td><span class="doc-badge badge-trainer">FORMADOR</span></td><td class="doc-name">🎓 Certificado de Formador (CCP) — Competências Pedagógicas</td><td class="doc-date">2025</td><td><a href="documentos/ccp_FF_NR_3c67e001-4e99-4a53-a5e9-972eafaba490.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <!-- Cisco Certificados -->
+      <tr data-type="ciscocert"><td><span class="doc-badge badge-cert">CISCO</span></td><td class="doc-name">🎓 Junior Cybersecurity Analyst Career Path Exam</td><td class="doc-date">2024</td><td><a href="documentos/_certificate_iceman-nr77-gmail-com_c249c59f-10be-45d7-ae10-36b3e4393442.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="ciscocert"><td><span class="doc-badge badge-cert">CISCO</span></td><td class="doc-name">🎓 Network Technician Career Path Exam</td><td class="doc-date">2024</td><td><a href="documentos/_certificate_iceman-nr77-gmail-com_1e550c18-32c9-4ccb-91e5-960c3d43bae9.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="ciscocert"><td><span class="doc-badge badge-cert">CISCO</span></td><td class="doc-name">🎓 Ethical Hacker</td><td class="doc-date">2024</td><td><a href="documentos/_certificate_iceman-nr77-gmail-com_024a3e6d-e90c-4f5a-b79c-8c3bb8c204ed.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="ciscocert"><td><span class="doc-badge badge-cert">CISCO</span></td><td class="doc-name">🎓 Cyber Threat Management</td><td class="doc-date">2024</td><td><a href="documentos/_certificate_iceman-nr77-gmail-com_6c789afe-e9e6-488c-b28f-f682906f68b9.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="ciscocert"><td><span class="doc-badge badge-cert">CISCO</span></td><td class="doc-name">🎓 Data Analytics Essentials</td><td class="doc-date">2024</td><td><a href="documentos/_certificate_iceman-nr77-gmail-com_cf33e901-c909-4443-aed1-413bb2ab5024.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="ciscocert"><td><span class="doc-badge badge-cert">CISCO</span></td><td class="doc-name">🎓 Exploring IoT with Cisco Packet Tracer</td><td class="doc-date">2024</td><td><a href="documentos/Exploring_IoT_with_Cisco_Packet_Tracer_certificate_iceman-nr77-gmail-com_5b9fc145-ee04-4311-b0ab-c8fe255b96e9.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <!-- IEFP Certificados -->
+      <tr data-type="iefpcert"><td><span class="doc-badge badge-cert">IEFP</span></td><td class="doc-name">📜 Competências Digitais — Nível Avançado</td><td class="doc-date">2025</td><td><a href="documentos/S.Cert.177.2025.C-EFCO_2025.1.22T14.30.7.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="iefpcert"><td><span class="doc-badge badge-cert">IEFP</span></td><td class="doc-name">📜 Formação Modular — Comunicação e Marketing</td><td class="doc-date">2025</td><td><a href="documentos/S.Cert.605.2025.C-EFCO_2025.2.19T12.42.18.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="iefpcert"><td><span class="doc-badge badge-cert">IEFP</span></td><td class="doc-name">📜 Comunicação Institucional e Criatividade</td><td class="doc-date">2025</td><td><a href="documentos/S.Cert.1552.2025.C-EFCO_2025.4.14T17.10.20.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="iefpcert"><td><span class="doc-badge badge-cert">IEFP</span></td><td class="doc-name">📜 E-Direito e Teletrabalho</td><td class="doc-date">2025</td><td><a href="documentos/S.Cert.2631.2025.C-EFCO_2025.6.12T11.3.12.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="iefpcert"><td><span class="doc-badge badge-cert">IEFP</span></td><td class="doc-name">📜 Empreendedorismo e Redes Sociais</td><td class="doc-date">2025</td><td><a href="documentos/S.Cert.3612.2025.C-EFCO_2025.7.21T13.54.53.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="iefpcert"><td><span class="doc-badge badge-cert">IEFP</span></td><td class="doc-name">📜 Aplicações Informáticas e Proteção de Dados</td><td class="doc-date">2025</td><td><a href="documentos/S.Cert.4447.2025.C-EFCO_2025.9.16T15.6.19.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+      <tr data-type="iefpcert"><td><span class="doc-badge badge-cert">IEFP</span></td><td class="doc-name">📜 Proficiência Digital — Unidades Avançadas</td><td class="doc-date">2024</td><td><a href="documentos/S.Cert.4278.2024.C-EFCO_2024.12.23T16.18.50.pdf" class="doc-link" target="_blank">↗ Abrir</a></td></tr>
+    </tbody></table>
+    <p class="upload-hint" style="font-family:'Space Mono'; font-size:0.65rem; color:#555; margin-top:20px;"><i class="fas fa-info-circle"></i> Estrutura de pastas recomendada:<br>
+    📁 portfolio_nelson/<br>
+    &nbsp;&nbsp;├── 📄 Nelson_Rodrigues.html<br>
+    &nbsp;&nbsp;├── 📁 documentos/ (todos os certificados e CV)<br>
+    &nbsp;&nbsp;└── 📁 imagens/ (screenshots dos laboratórios)</p>
+  </section>
+
+  <footer><p>Nelson Rodrigues <span class="footer-accent" style="color:var(--gold);">· Servidores Linux/Windows · Formador Certificado (CCP)</span></p><p><span class="footer-accent">rodrigues_nelson@outlook.pt</span></p></footer>
+
+  <script>
+    function filterDocs(type, event) {
+      document.querySelectorAll('.doc-tab').forEach(t => t.classList.remove('active'));
+      if(event) event.target.classList.add('active');
+      document.querySelectorAll('#docs-body tr').forEach(row => {
+        if(type === 'todos') { row.style.display = ''; }
+        else { row.style.display = row.dataset.type === type ? '' : 'none'; }
+      });
+    }
+    function openLightbox(slot) {
+      const img = slot.querySelector('img');
+      if(!img || slot.classList.contains('empty')) return;
+      const caption = slot.querySelector('.screenshot-caption');
+      document.getElementById('lightbox-img').src = img.src;
+      document.getElementById('lightbox-caption').textContent = caption ? caption.textContent : '';
+      document.getElementById('lightbox').classList.add('active');
+    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLightbox(); });
+  </script>
+</body>
+</html>
